@@ -42,7 +42,7 @@ int test_gibbs(enum Algorithm alg){
   signature s;
 
   // function pointer based on algorithm choice
-  if (alg != GIBBS && alg != BLOCK && alg != DE) {
+  if (alg != GIBBS && alg != BLOCK && alg != DE && alg != DE_PARALLEL) {
     printf("Error: Unknown algorithm type\n");
     return -1;
   }
@@ -62,7 +62,7 @@ int test_gibbs(enum Algorithm alg){
  
 #define KEYGEN_TESTS 100
   printf("* Test keygen repetitions (alpha=%.3f, tests=%d, N=%d).\n\n",
-    ANTRAG_ALPHA, KEYGEN_TESTS, (alg == GIBBS) ? Gibbs_N : Blocked_N);
+    ANTRAG_ALPHA, KEYGEN_TESTS, (alg == GIBBS) ? Gibbs_N : (alg == BLOCK) ? Blocked_N : DE_N);
 
   printf("                       min  lowq  med.  uppq   max  avg.\n");
   printf("----------------------------------------------------------\n");
@@ -143,9 +143,10 @@ void generate_outfile(enum Algorithm alg) {
 int main(){
   printf("----------------------------------------------------------\n\n");
 
-  test_gibbs(GIBBS);
+  //test_gibbs(GIBBS);
   //test_gibbs(BLOCK);
   //test_gibbs(DE);
+  test_gibbs(DE_PARALLEL); 
   //generate_outfile(GIBBS);
   //generate_outfile(BLOCK);
   //generate_outfile(DE);
