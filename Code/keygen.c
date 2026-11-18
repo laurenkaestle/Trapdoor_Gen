@@ -157,18 +157,10 @@ double update_xi(int d, double alpha, double *x, int i, double _r) {
  * 
  * author: Lauren Kaestle <lk2958@rit.edu>
  */
-void update_xi_xj(int d, double alpha, double *x, int i, int j) {
-    double sum_other_x = 0.0;
-    double sum_other_x_inv = 0.0;
-    double xi, xj, r1, r2;
-
-    for (int k = 0; k < d / 2; k++) {
-        if (k != i && k != j) {
-            sum_other_x += x[k];
-            sum_other_x_inv += (1.0 / x[k]);
-        }
-    }
-
+void update_xi_xj(int d, double alpha, double *x, int i, int j, 
+    double sum_other_x, double sum_other_x_inv) {
+        
+    double xi, xj, sqrt_r1, r2;
     double max_sum = (d / 2.0) * alpha * alpha;
     
     // find min and max xi and xj to build sampling triangle
@@ -181,10 +173,10 @@ void update_xi_xj(int d, double alpha, double *x, int i, int j) {
         // sample uniformly within triangle, reject if hyperbola requirement not met
         // A = (xmin, xmin), B=(xmin, xmax), C=(xmax, xmin)
         // P = (1-sqrt(r1))A + (sqrt(r1)(1-r2))B + (r2sqrt(r1))C
-        r1 = single_rng();
+        sqrt_r1 = sqrt(single_rng());
         r2 = single_rng();
-        xi = x_min * ((1.0 - sqrt(r1)) + sqrt(r1) * (1.0 - r2)) + x_max * r2 * sqrt(r1);
-        xj = x_min * ((1.0 - sqrt(r1)) + r2 * sqrt(r1)) + x_max * sqrt(r1) * (1.0 - r2);
+        xi = x_min * ((1.0 - sqrt_r1) + sqrt_r1 * (1.0 - r2)) + x_max * r2 * sqrt_r1;
+        xj = x_min * ((1.0 - sqrt_r1) + r2 * sqrt_r1) + x_max * sqrt_r1 * (1.0 - r2);
         if (xi > 0 && xj > 0 && 1.0 / xi + 1.0 / xj <= max_sum - sum_other_x_inv) {
             x[i] = xi;
             x[j] = xj;
@@ -225,7 +217,7 @@ void update_demc(int d, double alpha, double *x, double *a, double *b) {
         }
     }
     for (int i = 0; i < d / 2; i++) {
-        x[i] += diff[i];
+        x[i] = diff[i];
     }
 }
 
@@ -332,9 +324,23 @@ int keygen_fg(secret_key *sk, enum Algorithm alg)
         }
     } else if (alg == BLOCK) {
         //write_coeffs_to_file(x, "blocked_convergence/blocked.txt");
+        // calculate sum once at start (instead of each xi and xj update)
+        double sum_x = 0.0;
+        double sum_x_inv = 0.0;
+        for (int i = 0; i < ANTRAG_D / 2; i++) {
+            sum_x += x[i];
+            sum_x_inv += 1.0 / x[i];
+        }
         for (int k = 0; k < Blocked_N; k++) {
             for (int i = 0; i < ANTRAG_D / 2; i += 2) {
-                update_xi_xj(ANTRAG_D, ANTRAG_ALPHA, x, i, i+1);
+                // get sum_other_x(_inv) by subtracting current x values
+                sum_x -= x[i] + x[i+1];
+                sum_x_inv -= (1.0 / x[i]) + (1.0 / x[i+1]);
+                // update xi and xj
+                update_xi_xj(ANTRAG_D, ANTRAG_ALPHA, x, i, i+1, sum_x, sum_x_inv);
+                // update sum_x and sum_x_inv based on updated xi and xj values
+                sum_x += x[i] + x[i+1];
+                sum_x_inv += (1.0 / x[i]) + (1.0 / x[i+1]);
             }
             //write_coeffs_to_file(x, "blocked_convergence/blocked.txt");
         }
@@ -378,13 +384,12 @@ int keygen_fg(secret_key *sk, enum Algorithm alg)
             for (int j = 0; j < NUM_CHAINS; j++) {
                 x[i] += chains[j][i];
             }
-            x[i] /= DE_N;
+            x[i] /= NUM_CHAINS;
             sum_x += x[i];
             sum_x_inv += 1.0 / x[i];
         }
         if (sum_x > max_sum || sum_x_inv > max_sum) {
-            // for now, if this fails to meet requirements, just select chain randomly
-            // going forward, could also use a metric to pick "best" chain
+            // if this fails to meet requirements, just select chain randomly
             int i = single_rng() * NUM_CHAINS;
             for (int j = 0; j < ANTRAG_D / 2; j++) {
                 x[j] = chains[i][j];
@@ -430,7 +435,7 @@ int keygen_fg(secret_key *sk, enum Algorithm alg)
             for (int j = 0; j < NUM_CHAINS; j++) {
                 x[i] += current_chains[j][i];
             }
-            x[i] /= DE_N;
+            x[i] /= NUM_CHAINS;
             sum_x += x[i];
             sum_x_inv += 1.0 / x[i];
         }
@@ -446,17 +451,6 @@ int keygen_fg(secret_key *sk, enum Algorithm alg)
     } else {
         return -1;
     }
-
-    // For testing that coefficients generated meet requirements (will delete after testing):
-    /*printf("TEST:\n");
-    double test_sum = 0.0;
-    double test_inv = 0.0;
-    for (int i = 0; i < ANTRAG_D/2; i++) {
-        printf("%f ", x[i]);
-        test_sum += x[i];
-        test_inv += 1.0 / x[i];
-    }
-    printf("\n%f, %f, %f\n", test_sum, test_inv, (ANTRAG_D / 2.0) * ANTRAG_ALPHA * ANTRAG_ALPHA);*/
     
     do {
         trials++;

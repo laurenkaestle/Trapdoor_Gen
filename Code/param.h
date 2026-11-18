@@ -11,12 +11,11 @@
 // #define R_SQUARE 1.9321  //R^2
 
 #define Gibbs_N 2500
-// for testing, will update based on final convergence calculation:
-#define Blocked_N 2500
+#define Blocked_N 2200
 #define DE_N 3000 // keep even so final results are in current_chains
-#define DE_ERR 0.00001 //can adjust as needed
+#define DE_ERR 0.00001
 #define DE_START 0.02
-#define NUM_CHAINS (ANTRAG_D * 3) / 4
+#define NUM_CHAINS ((ANTRAG_D * 3) / 4)
 #define NUM_THREADS 128  // edit to find best number of chains per thread
 #define CHAINS_PER_THREAD (NUM_CHAINS / NUM_THREADS)
 #define FNAME_SIZE 32
