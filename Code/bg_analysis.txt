@@ -1,0 +1,473 @@
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total           
+ time   seconds   seconds    calls   s/call   s/call  name    
+ 64.50    211.01   211.01 230209531     0.00     0.00  falcon_inner_prng_refill
+ 28.61    304.60    93.58      201     0.47     1.61  keygen_fg
+  5.64    323.03    18.44 5912982598     0.00     0.00  get64
+  0.59    324.96     1.93                             _init
+  0.44    326.41     1.45      281     0.01     0.01  randombytes
+  0.05    326.57     0.16   302585     0.00     0.00  poly_small_mkgauss
+  0.03    326.66     0.09    17372     0.00     0.00  zint_rebuild_CRT.constprop.3
+  0.02    326.74     0.08   254700     0.00     0.00  process_block
+  0.02    326.80     0.07        1     0.07     0.07  falcon_inner_get_seed
+  0.02    326.86     0.06    99788     0.00     0.00  modp_mkgm2
+  0.02    326.91     0.05      808     0.00     0.00  make_fg
+  0.01    326.95     0.04      101     0.00     0.01  falcon_inner_solve_NTRU
+  0.01    326.98     0.03    52318     0.00     0.00  poly_sub_scaled
+  0.01    327.01     0.03    44440     0.00     0.00  zint_co_reduce_mod
+  0.01    327.03     0.02   382487     0.00     0.00  modp_R2
+  0.01    327.05     0.02    61685     0.00     0.00  falcon_inner_FFT
+  0.01    327.07     0.02    30981     0.00     0.00  falcon_inner_iFFT
+  0.01    327.09     0.02     5656     0.00     0.00  poly_sub_scaled_ntt
+  0.01    327.11     0.02      707     0.00     0.00  solve_NTRU_intermediate
+  0.01    327.13     0.02      101     0.00     0.00  zint_bezout
+  0.00    327.14     0.01  4329881     0.00     0.00  falcon_inner_i_shake256_extract
+  0.00    327.15     0.01    59388     0.00     0.00  poly_big_to_fp
+  0.00    327.16     0.01      101     0.00     0.00  falcon_inner_compute_public
+  0.00    327.16     0.00    58176     0.00     0.00  falcon_inner_poly_mul_fft
+  0.00    327.16     0.00    30116     0.00     0.00  falcon_inner_poly_mul_autoadj_fft
+  0.00    327.16     0.00    28987     0.00     0.00  falcon_inner_poly_add
+  0.00    327.16     0.00     2442     0.00     0.00  falcon_inner_poly_adj_fft
+  0.00    327.16     0.00     1322     0.00     0.00  falcon_inner_poly_invnorm2_fft
+  0.00    327.16     0.00     1028     0.00     0.00  falcon_inner_poly_mulconst
+  0.00    327.16     0.00      562     0.00     0.00  FFT
+  0.00    327.16     0.00      562     0.00     0.00  invFFT
+  0.00    327.16     0.00      398     0.00     0.00  cpucycles
+  0.00    327.16     0.00      303     0.00     0.00  falcon_inner_trim_i8_encode
+  0.00    327.16     0.00      281     0.00     0.00  falcon_inner_prng_get_bytes
+  0.00    327.16     0.00      202     0.00     0.00  falcon_inner_poly_sub
+  0.00    327.16     0.00      202     0.00     0.00  mq_NTT
+  0.00    327.16     0.00      101     0.00     0.01  falcon_inner_keygen
+  0.00    327.16     0.00      101     0.00     0.00  falcon_inner_poly_add_muladj_fft
+  0.00    327.16     0.00      101     0.00     0.00  falcon_inner_poly_div_autoadj_fft
+  0.00    327.16     0.00      101     0.00     0.01  falcon_keygen_make
+  0.00    327.16     0.00       99     0.00     0.00  falcon_inner_modq_encode
+  0.00    327.16     0.00       99     0.00     0.00  mq_iNTT
+  0.00    327.16     0.00        2     0.00     0.00  falcon_inner_i_shake256_flip
+  0.00    327.16     0.00        2     0.00     0.00  falcon_inner_i_shake256_init
+  0.00    327.16     0.00        2     0.00     0.00  falcon_inner_i_shake256_inject
+  0.00    327.16     0.00        1     0.00     0.00  falcon_inner_prng_init
+  0.00    327.16     0.00        1     0.00     0.00  seed_rng
+  0.00    327.16     0.00        1     0.00     0.07  shake256_init_prng_from_system
+  0.00    327.16     0.00        1     0.00     0.75  test_falcon
+  0.00    327.16     0.00        1     0.00   324.48  test_gibbs
+
+ %         the percentage of the total running time of the
+time       program used by this function.
+
+cumulative a running sum of the number of seconds accounted
+ seconds   for by this function and those listed above it.
+
+ self      the number of seconds accounted for by this
+seconds    function alone.  This is the major sort for this
+           listing.
+
+calls      the number of times this function was invoked, if
+           this function is profiled, else blank.
+
+ self      the average number of milliseconds spent in this
+ms/call    function per call, if this function is profiled,
+	   else blank.
+
+ total     the average number of milliseconds spent in this
+ms/call    function and its descendents per call, if this
+	   function is profiled, else blank.
+
+name       the name of the function.  This is the minor sort
+           for this listing. The index shows the location of
+	   the function in the gprof listing. If the index is
+	   in parenthesis it shows where it would appear in
+	   the gprof listing if it were to be printed.
+
+Copyright (C) 2012-2025 Free Software Foundation, Inc.
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.
+
+		     Call graph (explanation follows)
+
+
+granularity: each sample hit covers 2 byte(s) for 0.00% of 327.16 seconds
+
+index % time    self  children    called     name
+                                                 <spontaneous>
+[1]     99.4    0.00  325.23                 main [1]
+                0.00  324.48       1/1           test_gibbs [2]
+                0.00    0.75       1/1           test_falcon [8]
+-----------------------------------------------
+                0.00  324.48       1/1           main [1]
+[2]     99.2    0.00  324.48       1         test_gibbs [2]
+               93.58  230.89     201/201         keygen_fg [3]
+                0.00    0.00       1/1           seed_rng [31]
+                0.00    0.00     200/398         cpucycles [41]
+-----------------------------------------------
+               93.58  230.89     201/201         test_gibbs [2]
+[3]     99.2   93.58  230.89     201         keygen_fg [3]
+               18.44  211.01 5912982598/5912982598     get64 [4]
+                1.45    0.00     281/281         randombytes [7]
+                0.00    0.00     562/30981       falcon_inner_iFFT [27]
+                0.00    0.00     562/61685       falcon_inner_FFT [26]
+                0.00    0.00     562/562         invFFT [40]
+                0.00    0.00     562/562         FFT [39]
+-----------------------------------------------
+               18.44  211.01 5912982598/5912982598     keygen_fg [3]
+[4]     70.1   18.44  211.01 5912982598         get64 [4]
+              211.01    0.00 230205034/230209531     falcon_inner_prng_refill [5]
+-----------------------------------------------
+                0.00    0.00       1/230209531     seed_rng [31]
+                0.00    0.00    4496/230209531     falcon_inner_prng_get_bytes [30]
+              211.01    0.00 230205034/230209531     get64 [4]
+[5]     64.5  211.01    0.00 230209531         falcon_inner_prng_refill [5]
+-----------------------------------------------
+                                                 <spontaneous>
+[6]      0.6    1.93    0.00                 _init [6]
+-----------------------------------------------
+                1.45    0.00     281/281         keygen_fg [3]
+[7]      0.4    1.45    0.00     281         randombytes [7]
+                0.00    0.00     281/281         falcon_inner_prng_get_bytes [30]
+-----------------------------------------------
+                0.00    0.75       1/1           main [1]
+[8]      0.2    0.00    0.75       1         test_falcon [8]
+                0.00    0.69     101/101         falcon_keygen_make [9]
+                0.00    0.07       1/1           shake256_init_prng_from_system [21]
+                0.00    0.00     198/398         cpucycles [41]
+-----------------------------------------------
+                0.00    0.69     101/101         test_falcon [8]
+[9]      0.2    0.00    0.69     101         falcon_keygen_make [9]
+                0.00    0.68     101/101         falcon_inner_keygen [10]
+                0.01    0.00     101/101         falcon_inner_compute_public [29]
+                0.00    0.00     303/303         falcon_inner_trim_i8_encode [42]
+                0.00    0.00      99/99          falcon_inner_modq_encode [47]
+-----------------------------------------------
+                0.00    0.68     101/101         falcon_keygen_make [9]
+[10]     0.2    0.00    0.68     101         falcon_inner_keygen [10]
+                0.04    0.64     101/101         falcon_inner_solve_NTRU [11]
+                0.00    0.00    2110/302585      poly_small_mkgauss [13]
+                0.00    0.00    1028/30981       falcon_inner_iFFT [27]
+                0.00    0.00    1028/61685       falcon_inner_FFT [26]
+                0.00    0.00    1028/2442        falcon_inner_poly_adj_fft [36]
+                0.00    0.00    1028/1028        falcon_inner_poly_mulconst [38]
+                0.00    0.00    1028/30116       falcon_inner_poly_mul_autoadj_fft [34]
+                0.00    0.00     514/1322        falcon_inner_poly_invnorm2_fft [37]
+-----------------------------------------------
+                0.04    0.64     101/101         falcon_inner_keygen [10]
+[11]     0.2    0.04    0.64     101         falcon_inner_solve_NTRU [11]
+                0.02    0.54     707/707         solve_NTRU_intermediate [12]
+                0.02    0.03     101/101         zint_bezout [22]
+                0.01    0.02     101/808         make_fg [14]
+                0.00    0.00    3737/302585      poly_small_mkgauss [13]
+                0.00    0.00   11009/382487      modp_R2 [25]
+                0.00    0.00     404/30981       falcon_inner_iFFT [27]
+                0.00    0.00     707/61685       falcon_inner_FFT [26]
+                0.00    0.00     202/99788       modp_mkgm2 [19]
+                0.00    0.00     202/58176       falcon_inner_poly_mul_fft [33]
+                0.00    0.00     202/202         falcon_inner_poly_sub [43]
+                0.00    0.00     101/101         falcon_inner_poly_add_muladj_fft [45]
+                0.00    0.00     101/1322        falcon_inner_poly_invnorm2_fft [37]
+                0.00    0.00     101/30116       falcon_inner_poly_mul_autoadj_fft [34]
+                0.00    0.00     101/101         falcon_inner_poly_div_autoadj_fft [46]
+-----------------------------------------------
+                0.02    0.54     707/707         falcon_inner_solve_NTRU [11]
+[12]     0.2    0.02    0.54     707         solve_NTRU_intermediate [12]
+                0.04    0.14     707/808         make_fg [14]
+                0.09    0.05  162206/302585      poly_small_mkgauss [13]
+                0.02    0.08    5656/5656        poly_sub_scaled_ntt [15]
+                0.03    0.00   52318/52318       poly_sub_scaled [23]
+                0.02    0.00   32320/99788       modp_mkgm2 [19]
+                0.02    0.00   59388/61685       falcon_inner_FFT [26]
+                0.02    0.00   28987/30981       falcon_inner_iFFT [27]
+                0.01    0.00    2828/17372       zint_rebuild_CRT.constprop.3 [16]
+                0.01    0.00   59388/59388       poly_big_to_fp [28]
+                0.00    0.00   64640/382487      modp_R2 [25]
+                0.00    0.00   57974/58176       falcon_inner_poly_mul_fft [33]
+                0.00    0.00   28987/28987       falcon_inner_poly_add [35]
+                0.00    0.00   28987/30116       falcon_inner_poly_mul_autoadj_fft [34]
+                0.00    0.00    1414/2442        falcon_inner_poly_adj_fft [36]
+                0.00    0.00     707/1322        falcon_inner_poly_invnorm2_fft [37]
+-----------------------------------------------
+                0.00    0.00    2110/302585      falcon_inner_keygen [10]
+                0.00    0.00    3737/302585      falcon_inner_solve_NTRU [11]
+                0.02    0.01   44440/302585      poly_sub_scaled_ntt [15]
+                0.05    0.03   90092/302585      make_fg [14]
+                0.09    0.05  162206/302585      solve_NTRU_intermediate [12]
+[13]     0.1    0.16    0.09  302585         poly_small_mkgauss [13]
+                0.01    0.08 4329880/4329881     falcon_inner_i_shake256_extract [17]
+-----------------------------------------------
+                0.01    0.02     101/808         falcon_inner_solve_NTRU [11]
+                0.04    0.14     707/808         solve_NTRU_intermediate [12]
+[14]     0.1    0.05    0.16     808         make_fg [14]
+                0.05    0.03   90092/302585      poly_small_mkgauss [13]
+                0.05    0.00    8888/17372       zint_rebuild_CRT.constprop.3 [16]
+                0.03    0.00   45046/99788       modp_mkgm2 [19]
+                0.00    0.00   45046/382487      modp_R2 [25]
+-----------------------------------------------
+                0.02    0.08    5656/5656        solve_NTRU_intermediate [12]
+[15]     0.0    0.02    0.08    5656         poly_sub_scaled_ntt [15]
+                0.02    0.01   44440/302585      poly_small_mkgauss [13]
+                0.03    0.00    5656/17372       zint_rebuild_CRT.constprop.3 [16]
+                0.01    0.00   22220/99788       modp_mkgm2 [19]
+                0.00    0.00   22220/382487      modp_R2 [25]
+-----------------------------------------------
+                0.01    0.00    2828/17372       solve_NTRU_intermediate [12]
+                0.03    0.00    5656/17372       poly_sub_scaled_ntt [15]
+                0.05    0.00    8888/17372       make_fg [14]
+[16]     0.0    0.09    0.01   17372         zint_rebuild_CRT.constprop.3 [16]
+                0.01    0.00  139784/382487      modp_R2 [25]
+-----------------------------------------------
+                0.00    0.00       1/4329881     falcon_inner_prng_init [32]
+                0.01    0.08 4329880/4329881     poly_small_mkgauss [13]
+[17]     0.0    0.01    0.08 4329881         falcon_inner_i_shake256_extract [17]
+                0.08    0.00  254700/254700      process_block [18]
+-----------------------------------------------
+                0.08    0.00  254700/254700      falcon_inner_i_shake256_extract [17]
+[18]     0.0    0.08    0.00  254700         process_block [18]
+-----------------------------------------------
+                0.00    0.00     202/99788       falcon_inner_solve_NTRU [11]
+                0.01    0.00   22220/99788       poly_sub_scaled_ntt [15]
+                0.02    0.00   32320/99788       solve_NTRU_intermediate [12]
+                0.03    0.00   45046/99788       make_fg [14]
+[19]     0.0    0.06    0.01   99788         modp_mkgm2 [19]
+                0.01    0.00   99788/382487      modp_R2 [25]
+-----------------------------------------------
+                0.07    0.00       1/1           shake256_init_prng_from_system [21]
+[20]     0.0    0.07    0.00       1         falcon_inner_get_seed [20]
+-----------------------------------------------
+                0.00    0.07       1/1           test_falcon [8]
+[21]     0.0    0.00    0.07       1         shake256_init_prng_from_system [21]
+                0.07    0.00       1/1           falcon_inner_get_seed [20]
+                0.00    0.00       1/2           falcon_inner_i_shake256_init [50]
+                0.00    0.00       1/2           falcon_inner_i_shake256_flip [49]
+                0.00    0.00       1/2           falcon_inner_i_shake256_inject [51]
+-----------------------------------------------
+                0.02    0.03     101/101         falcon_inner_solve_NTRU [11]
+[22]     0.0    0.02    0.03     101         zint_bezout [22]
+                0.03    0.00   44440/44440       zint_co_reduce_mod [24]
+-----------------------------------------------
+                0.03    0.00   52318/52318       solve_NTRU_intermediate [12]
+[23]     0.0    0.03    0.00   52318         poly_sub_scaled [23]
+-----------------------------------------------
+                0.03    0.00   44440/44440       zint_bezout [22]
+[24]     0.0    0.03    0.00   44440         zint_co_reduce_mod [24]
+-----------------------------------------------
+                0.00    0.00   11009/382487      falcon_inner_solve_NTRU [11]
+                0.00    0.00   22220/382487      poly_sub_scaled_ntt [15]
+                0.00    0.00   45046/382487      make_fg [14]
+                0.00    0.00   64640/382487      solve_NTRU_intermediate [12]
+                0.01    0.00   99788/382487      modp_mkgm2 [19]
+                0.01    0.00  139784/382487      zint_rebuild_CRT.constprop.3 [16]
+[25]     0.0    0.02    0.00  382487         modp_R2 [25]
+-----------------------------------------------
+                0.00    0.00     562/61685       keygen_fg [3]
+                0.00    0.00     707/61685       falcon_inner_solve_NTRU [11]
+                0.00    0.00    1028/61685       falcon_inner_keygen [10]
+                0.02    0.00   59388/61685       solve_NTRU_intermediate [12]
+[26]     0.0    0.02    0.00   61685         falcon_inner_FFT [26]
+-----------------------------------------------
+                0.00    0.00     404/30981       falcon_inner_solve_NTRU [11]
+                0.00    0.00     562/30981       keygen_fg [3]
+                0.00    0.00    1028/30981       falcon_inner_keygen [10]
+                0.02    0.00   28987/30981       solve_NTRU_intermediate [12]
+[27]     0.0    0.02    0.00   30981         falcon_inner_iFFT [27]
+-----------------------------------------------
+                0.01    0.00   59388/59388       solve_NTRU_intermediate [12]
+[28]     0.0    0.01    0.00   59388         poly_big_to_fp [28]
+-----------------------------------------------
+                0.01    0.00     101/101         falcon_keygen_make [9]
+[29]     0.0    0.01    0.00     101         falcon_inner_compute_public [29]
+                0.00    0.00     202/202         mq_NTT [44]
+                0.00    0.00      99/99          mq_iNTT [48]
+-----------------------------------------------
+                0.00    0.00     281/281         randombytes [7]
+[30]     0.0    0.00    0.00     281         falcon_inner_prng_get_bytes [30]
+                0.00    0.00    4496/230209531     falcon_inner_prng_refill [5]
+-----------------------------------------------
+                0.00    0.00       1/1           test_gibbs [2]
+[31]     0.0    0.00    0.00       1         seed_rng [31]
+                0.00    0.00       1/230209531     falcon_inner_prng_refill [5]
+                0.00    0.00       1/1           falcon_inner_prng_init [32]
+                0.00    0.00       1/2           falcon_inner_i_shake256_init [50]
+                0.00    0.00       1/2           falcon_inner_i_shake256_flip [49]
+                0.00    0.00       1/2           falcon_inner_i_shake256_inject [51]
+-----------------------------------------------
+                0.00    0.00       1/1           seed_rng [31]
+[32]     0.0    0.00    0.00       1         falcon_inner_prng_init [32]
+                0.00    0.00       1/4329881     falcon_inner_i_shake256_extract [17]
+-----------------------------------------------
+                0.00    0.00     202/58176       falcon_inner_solve_NTRU [11]
+                0.00    0.00   57974/58176       solve_NTRU_intermediate [12]
+[33]     0.0    0.00    0.00   58176         falcon_inner_poly_mul_fft [33]
+-----------------------------------------------
+                0.00    0.00     101/30116       falcon_inner_solve_NTRU [11]
+                0.00    0.00    1028/30116       falcon_inner_keygen [10]
+                0.00    0.00   28987/30116       solve_NTRU_intermediate [12]
+[34]     0.0    0.00    0.00   30116         falcon_inner_poly_mul_autoadj_fft [34]
+-----------------------------------------------
+                0.00    0.00   28987/28987       solve_NTRU_intermediate [12]
+[35]     0.0    0.00    0.00   28987         falcon_inner_poly_add [35]
+-----------------------------------------------
+                0.00    0.00    1028/2442        falcon_inner_keygen [10]
+                0.00    0.00    1414/2442        solve_NTRU_intermediate [12]
+[36]     0.0    0.00    0.00    2442         falcon_inner_poly_adj_fft [36]
+-----------------------------------------------
+                0.00    0.00     101/1322        falcon_inner_solve_NTRU [11]
+                0.00    0.00     514/1322        falcon_inner_keygen [10]
+                0.00    0.00     707/1322        solve_NTRU_intermediate [12]
+[37]     0.0    0.00    0.00    1322         falcon_inner_poly_invnorm2_fft [37]
+-----------------------------------------------
+                0.00    0.00    1028/1028        falcon_inner_keygen [10]
+[38]     0.0    0.00    0.00    1028         falcon_inner_poly_mulconst [38]
+-----------------------------------------------
+                0.00    0.00     562/562         keygen_fg [3]
+[39]     0.0    0.00    0.00     562         FFT [39]
+-----------------------------------------------
+                0.00    0.00     562/562         keygen_fg [3]
+[40]     0.0    0.00    0.00     562         invFFT [40]
+-----------------------------------------------
+                0.00    0.00     198/398         test_falcon [8]
+                0.00    0.00     200/398         test_gibbs [2]
+[41]     0.0    0.00    0.00     398         cpucycles [41]
+-----------------------------------------------
+                0.00    0.00     303/303         falcon_keygen_make [9]
+[42]     0.0    0.00    0.00     303         falcon_inner_trim_i8_encode [42]
+-----------------------------------------------
+                0.00    0.00     202/202         falcon_inner_solve_NTRU [11]
+[43]     0.0    0.00    0.00     202         falcon_inner_poly_sub [43]
+-----------------------------------------------
+                0.00    0.00     202/202         falcon_inner_compute_public [29]
+[44]     0.0    0.00    0.00     202         mq_NTT [44]
+-----------------------------------------------
+                0.00    0.00     101/101         falcon_inner_solve_NTRU [11]
+[45]     0.0    0.00    0.00     101         falcon_inner_poly_add_muladj_fft [45]
+-----------------------------------------------
+                0.00    0.00     101/101         falcon_inner_solve_NTRU [11]
+[46]     0.0    0.00    0.00     101         falcon_inner_poly_div_autoadj_fft [46]
+-----------------------------------------------
+                0.00    0.00      99/99          falcon_keygen_make [9]
+[47]     0.0    0.00    0.00      99         falcon_inner_modq_encode [47]
+-----------------------------------------------
+                0.00    0.00      99/99          falcon_inner_compute_public [29]
+[48]     0.0    0.00    0.00      99         mq_iNTT [48]
+-----------------------------------------------
+                0.00    0.00       1/2           shake256_init_prng_from_system [21]
+                0.00    0.00       1/2           seed_rng [31]
+[49]     0.0    0.00    0.00       2         falcon_inner_i_shake256_flip [49]
+-----------------------------------------------
+                0.00    0.00       1/2           shake256_init_prng_from_system [21]
+                0.00    0.00       1/2           seed_rng [31]
+[50]     0.0    0.00    0.00       2         falcon_inner_i_shake256_init [50]
+-----------------------------------------------
+                0.00    0.00       1/2           shake256_init_prng_from_system [21]
+                0.00    0.00       1/2           seed_rng [31]
+[51]     0.0    0.00    0.00       2         falcon_inner_i_shake256_inject [51]
+-----------------------------------------------
+
+ This table describes the call tree of the program, and was sorted by
+ the total amount of time spent in each function and its children.
+
+ Each entry in this table consists of several lines.  The line with the
+ index number at the left hand margin lists the current function.
+ The lines above it list the functions that called this function,
+ and the lines below it list the functions this one called.
+ This line lists:
+     index	A unique number given to each element of the table.
+		Index numbers are sorted numerically.
+		The index number is printed next to every function name so
+		it is easier to look up where the function is in the table.
+
+     % time	This is the percentage of the `total' time that was spent
+		in this function and its children.  Note that due to
+		different viewpoints, functions excluded by options, etc,
+		these numbers will NOT add up to 100%.
+
+     self	This is the total amount of time spent in this function.
+
+     children	This is the total amount of time propagated into this
+		function by its children.
+
+     called	This is the number of times the function was called.
+		If the function called itself recursively, the number
+		only includes non-recursive calls, and is followed by
+		a `+' and the number of recursive calls.
+
+     name	The name of the current function.  The index number is
+		printed after it.  If the function is a member of a
+		cycle, the cycle number is printed between the
+		function's name and the index number.
+
+
+ For the function's parents, the fields have the following meanings:
+
+     self	This is the amount of time that was propagated directly
+		from the function into this parent.
+
+     children	This is the amount of time that was propagated from
+		the function's children into this parent.
+
+     called	This is the number of times this parent called the
+		function `/' the total number of times the function
+		was called.  Recursive calls to the function are not
+		included in the number after the `/'.
+
+     name	This is the name of the parent.  The parent's index
+		number is printed after it.  If the parent is a
+		member of a cycle, the cycle number is printed between
+		the name and the index number.
+
+ If the parents of the function cannot be determined, the word
+ `<spontaneous>' is printed in the `name' field, and all the other
+ fields are blank.
+
+ For the function's children, the fields have the following meanings:
+
+     self	This is the amount of time that was propagated directly
+		from the child into the function.
+
+     children	This is the amount of time that was propagated from the
+		child's children to the function.
+
+     called	This is the number of times the function called
+		this child `/' the total number of times the child
+		was called.  Recursive calls by the child are not
+		listed in the number after the `/'.
+
+     name	This is the name of the child.  The child's index
+		number is printed after it.  If the child is a
+		member of a cycle, the cycle number is printed
+		between the name and the index number.
+
+ If there are any cycles (circles) in the call graph, there is an
+ entry for the cycle-as-a-whole.  This entry shows who called the
+ cycle (as parents) and the members of the cycle (as children.)
+ The `+' recursive calls entry shows the number of function calls that
+ were internal to the cycle, and the calls entry for each member shows,
+ for that member, how many times it was called from other members of
+ the cycle.
+
+Copyright (C) 2012-2025 Free Software Foundation, Inc.
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.
+
+Index by function name
+
+  [39] FFT                    [37] falcon_inner_poly_invnorm2_fft [44] mq_NTT
+   [6] _init                  [34] falcon_inner_poly_mul_autoadj_fft [48] mq_iNTT
+  [41] cpucycles              [33] falcon_inner_poly_mul_fft [28] poly_big_to_fp
+  [26] falcon_inner_FFT       [38] falcon_inner_poly_mulconst [13] poly_small_mkgauss
+  [29] falcon_inner_compute_public [43] falcon_inner_poly_sub [23] poly_sub_scaled
+  [20] falcon_inner_get_seed  [30] falcon_inner_prng_get_bytes [15] poly_sub_scaled_ntt
+  [27] falcon_inner_iFFT      [32] falcon_inner_prng_init [18] process_block
+  [17] falcon_inner_i_shake256_extract [5] falcon_inner_prng_refill [7] randombytes
+  [49] falcon_inner_i_shake256_flip [11] falcon_inner_solve_NTRU [31] seed_rng
+  [50] falcon_inner_i_shake256_init [42] falcon_inner_trim_i8_encode [21] shake256_init_prng_from_system
+  [51] falcon_inner_i_shake256_inject [9] falcon_keygen_make [12] solve_NTRU_intermediate
+  [10] falcon_inner_keygen     [4] get64                   [8] test_falcon
+  [47] falcon_inner_modq_encode [40] invFFT                [2] test_gibbs
+  [35] falcon_inner_poly_add   [3] keygen_fg              [22] zint_bezout
+  [45] falcon_inner_poly_add_muladj_fft [14] make_fg      [24] zint_co_reduce_mod
+  [36] falcon_inner_poly_adj_fft [25] modp_R2             [16] zint_rebuild_CRT.constprop.3
+  [46] falcon_inner_poly_div_autoadj_fft [19] modp_mkgm2
