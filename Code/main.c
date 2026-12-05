@@ -135,6 +135,13 @@ int test_gibbs(enum Algorithm alg){
   printf("Hello world, signature is %s-%u\n", 
     (alg == GIBBS) ? "Gibbs-Falcon" : (alg == BLOCK) ? "Blocked-Gibbs-Falcon" : "DE-MC-Falcon", 
     ANTRAG_D);
+  if (alg == DE_PARALLEL) {
+    printf("Parallelized version with %d threads\n", NUM_THREADS);
+    if (NUM_CHAINS % NUM_THREADS != 0) {
+      printf("Number of chains should be divisible by number of threads\n");
+      return -1;
+    }
+  }
 
   uint8_t m[32] = {0x46,0xb6,0xc4,0x83,0x3f,0x61,0xfa,0x3e,0xaa,0xe9,0xad,0x4a,0x68,0x8c,0xd9,0x6e,0x22,0x6d,0x93,0x3e,0xde,0xc4,0x64,0x9a,0xb2,0x18,0x45,0x2,0xad,0xf3,0xc,0x61};
   
@@ -226,14 +233,22 @@ void generate_outfile(enum Algorithm alg) {
   printf("----------------------------------------------------------\n\n");
 }
 
+/**
+ * This program can be used to test any of the implemented approaches by
+ * calling the test_gibbs function with the enum value for the algorithm
+ * you want to test. If you want to call generate_outfile, un-comment out
+ * the lines in keygen.c for writing coefficients to an output file.
+ * 
+ * author: Lauren Kaestle <lk2958@rit.edu>
+ */
 int main(){
   printf("----------------------------------------------------------\n\n");
 
-  test_falcon();
+  //test_falcon();
   //test_gibbs(GIBBS);
   //test_gibbs(BLOCK);
-  //test_gibbs(DE); 
-  //test_gibbs(DE_PARALLEL); 
+  //test_gibbs(DE);
+  test_gibbs(DE_PARALLEL); 
   //generate_outfile(GIBBS); 
   //generate_outfile(BLOCK);
   //generate_outfile(DE);

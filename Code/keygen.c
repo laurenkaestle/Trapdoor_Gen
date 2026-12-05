@@ -277,8 +277,7 @@ void *update_chain(void *args) {
                 i2 = rand_r(&seed) % NUM_CHAINS;
             } while (i2 == thread_num * CHAINS_PER_THREAD + j || i2 == i1);
             for (int k = 0; k < d / 2; k++) {
-                //e = ((double)rand_r(&seed) / RAND_MAX) * DE_ERR;
-                e = (2.0 * (double)rand_r(&seed) / RAND_MAX - 1.0) * DE_ERR;
+                e = (((double)rand_r(&seed) / RAND_MAX) - 0.5) * DE_ERR;
                 tmp[thread_num * CHAINS_PER_THREAD + j][k] = 
                     current[thread_num * CHAINS_PER_THREAD + j][k] 
                     + gamma * (current[i1][k] - current[i2][k]) + e;
@@ -300,11 +299,11 @@ void *update_chain(void *args) {
                 }
             }
         }
-        // swap current and tmp
+        // swap local current and tmp pointers for this thread
         other = current;
         current = tmp;
         tmp = other;
-        // wait until condition of all threads updating is met
+        // wait until all threads finish updating for this iteration
         pthread_barrier_wait(&barrier);
     }
     free(args);
@@ -419,7 +418,6 @@ int keygen_fg(secret_key *sk, enum Algorithm alg)
             }
         }
     } else if (alg == DE_PARALLEL) {
-        int idx = ANTRAG_D * 2;
         double (*current_chains)[ANTRAG_D / 2] = malloc(NUM_CHAINS * sizeof(*current_chains));
         double (*tmp_chains)[ANTRAG_D / 2] = malloc(NUM_CHAINS * sizeof(*tmp_chains));
         pthread_t threads[NUM_THREADS];
@@ -449,6 +447,12 @@ int keygen_fg(secret_key *sk, enum Algorithm alg)
         // wait for all threads to finish running
         for (int i = 0; i < NUM_THREADS; i++) { 
             pthread_join(threads[i], NULL);
+        }
+        // if DE_N is odd, results should be in tmp, so move them to current
+        if (DE_N % 2 == 1) {
+            double (*other)[ANTRAG_D / 2] = tmp_chains;
+            tmp_chains = current_chains;
+            current_chains = other;
         }
         // get the final result (same as for regular DE-MC)
         double sum_x = 0.0;
