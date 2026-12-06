@@ -4,7 +4,7 @@ HEADERS = $(wildcard *.h)
 
 TARGET  = main
 
-CC      = gcc-11
+CC      = gcc-14
 
 #CFLAGS  = -fsanitize=address -g -Wall -Wextra -march=native -O0
 #LDFLAGS = -fsanitize=address
