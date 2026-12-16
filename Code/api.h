@@ -10,7 +10,7 @@
  * Currently implemented: GIBBS and BLOCK
  */
 enum Algorithm {
-  GIBBS, BLOCK, DE
+  GIBBS, BLOCK, DE, DE_PARALLEL
 };
 
 int keygen_fg(secret_key *sk, enum Algorithm alg);

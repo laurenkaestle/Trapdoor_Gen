@@ -13,6 +13,18 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <pthread.h>
+
+typedef struct demc_args {
+    int thread_num; // which thread this is
+    unsigned int seed;  // seed for rand_r
+    double (*current_chains)[ANTRAG_D / 2];
+    double (*tmp_chains)[ANTRAG_D / 2];
+    int d;
+    double alpha;
+} demc_args;
+
+pthread_barrier_t barrier;
 
 void write_array_to_file(int8_t f[ANTRAG_D], const char *filename) {
     FILE *file = fopen(filename, "a");
@@ -65,11 +77,33 @@ static void simple_frand(double *r, uint64_t *buf, size_t n) {
     }
 }
 
-// generates single random value
+/**
+ * Function to generate a single random value
+ * 
+ * author: Lauren Kaestle <lk2958@rit.edu>
+ */
 double single_rng() {
     uint64_t rand_int = get64();
     double rand_double = (double)rand_int / (double)UINT64_MAX;
     return rand_double;
+}
+
+/**
+ * Function for generating a single random value by generating an
+ * array of them at a time, then accessing the next element of the
+ * array
+ * 
+ * author: Lauren Kaestle <lk2958@rit.edu>
+ */
+double batch_rng(double *r, uint64_t *rint, int *idx, int batch_size) {
+    *idx += 1;
+    if ((*idx) >= batch_size)  {
+        // generate another batch of random numbers
+        simple_frand(r, rint, batch_size);
+        // set idx back to 0 to get numbers from the new batch
+        *idx = 0;
+    }
+    return r[*idx];
 }
 
 /* 
@@ -145,18 +179,11 @@ double update_xi(int d, double alpha, double *x, int i, double _r) {
  * 
  * author: Lauren Kaestle <lk2958@rit.edu>
  */
-void update_xi_xj(int d, double alpha, double *x, int i, int j) {
-    double sum_other_x = 0.0;
-    double sum_other_x_inv = 0.0;
-    double xi, xj, r1, r2;
-
-    for (int k = 0; k < d / 2; k++) {
-        if (k != i && k != j) {
-            sum_other_x += x[k];
-            sum_other_x_inv += (1.0 / x[k]);
-        }
-    }
-
+void update_xi_xj(int d, double alpha, double *x, int i, int j, 
+    double sum_other_x, double sum_other_x_inv, 
+    double *r, uint64_t *rint, int *idx) {
+        
+    double xi, xj, sqrt_r1, r2;
     double max_sum = (d / 2.0) * alpha * alpha;
     
     // find min and max xi and xj to build sampling triangle
@@ -169,10 +196,10 @@ void update_xi_xj(int d, double alpha, double *x, int i, int j) {
         // sample uniformly within triangle, reject if hyperbola requirement not met
         // A = (xmin, xmin), B=(xmin, xmax), C=(xmax, xmin)
         // P = (1-sqrt(r1))A + (sqrt(r1)(1-r2))B + (r2sqrt(r1))C
-        r1 = single_rng();
-        r2 = single_rng();
-        xi = x_min * ((1.0 - sqrt(r1)) + sqrt(r1) * (1.0 - r2)) + x_max * r2 * sqrt(r1);
-        xj = x_min * ((1.0 - sqrt(r1)) + r2 * sqrt(r1)) + x_max * sqrt(r1) * (1.0 - r2);
+        sqrt_r1 = sqrt(batch_rng(r, rint, idx, d*2));
+        r2 = batch_rng(r, rint, idx, d*2);
+        xi = x_min * ((1.0 - sqrt_r1) + sqrt_r1 * (1.0 - r2)) + x_max * r2 * sqrt_r1;
+        xj = x_min * ((1.0 - sqrt_r1) + r2 * sqrt_r1) + x_max * sqrt_r1 * (1.0 - r2);
         if (xi > 0 && xj > 0 && 1.0 / xi + 1.0 / xj <= max_sum - sum_other_x_inv) {
             x[i] = xi;
             x[j] = xj;
@@ -191,26 +218,96 @@ void update_xi_xj(int d, double alpha, double *x, int i, int j) {
  * 
  * author: Lauren Kaestle <lk2958@rit.edu>
  */
-void update_demc(int d, double alpha, double *x, double *a, double *b, double e) {
+void update_demc(int d, double alpha, double *x, double *a, double *b) {
     double gamma = 2.38 / sqrt(d);
     double sum_x = 0.0;
     double sum_x_inv = 0.0;
-    double diff = 0.0;
+    double diff[d/2];   // for storing potential updates
+    double e[d/2];      // for random numbers (still need to center each around 0)
+	uint64_t eint[d/2];
+    simple_frand(e, eint, d/2);
     double max_sum = (d / 2) * alpha * alpha;
     for (int i = 0; i < d / 2; i++) {
-        diff = x[i] + gamma * (a[i] - b[i]) + e;
-        if (diff <= 0.0) {
+        diff[i] = x[i] + gamma * (a[i] - b[i]) + ((e[i] - 0.5) * DE_ERR);
+        if (diff[i] <= 0.0) {
             return;
         }
-        sum_x += diff;
-        sum_x_inv += 1.0 / diff;
+        sum_x += diff[i];
+        sum_x_inv += 1.0 / diff[i];
         if (sum_x > max_sum || sum_x_inv > max_sum) {
-            return; // no update!
+            return; // no update
         }
     }
     for (int i = 0; i < d / 2; i++) {
-        x[i] += gamma * (a[i] - b[i]) + e;
+        x[i] = diff[i];
     }
+}
+
+/**
+ * Worker function for a single thread when performing parallel DE-MC sampling.
+ * An argument indicating this thread's corresponding chain gets passed in, and
+ * N updates get performed for it using other randomly selected chains.
+ * 
+ * author: Lauren Kaestle <lk2958@rit.edu>
+ */
+void *update_chain(void *args) {
+    // get args from demc_args struct
+    int thread_num = ((demc_args*)args)->thread_num;
+    unsigned int seed = ((demc_args*)args)->seed;
+    int d = ((demc_args*)args)->d;
+    double (*current)[d / 2] = ((demc_args*)args)->current_chains;
+    double (*tmp)[d / 2] = ((demc_args*)args)->tmp_chains;
+    double (*other)[d / 2];
+    double gamma = 2.38 / sqrt(d);
+    double alpha = ((demc_args*)args)->alpha;
+    double e, sum_x, sum_x_inv;
+    double max_sum = (d / 2) * alpha * alpha;
+    int i1, i2;
+
+    for (int i = 0; i < DE_N; i++) {
+        // update chain, use info in current chain
+        for (int j = 0; j < CHAINS_PER_THREAD; j++) {
+            sum_x = 0.0;
+            sum_x_inv = 0.0;
+            // randomly select two other chains to use
+            do {
+                i1 = rand_r(&seed) % NUM_CHAINS;
+            } while (i1 == thread_num * CHAINS_PER_THREAD + j);
+            do {
+                i2 = rand_r(&seed) % NUM_CHAINS;
+            } while (i2 == thread_num * CHAINS_PER_THREAD + j || i2 == i1);
+            for (int k = 0; k < d / 2; k++) {
+                e = (((double)rand_r(&seed) / RAND_MAX) - 0.5) * DE_ERR;
+                tmp[thread_num * CHAINS_PER_THREAD + j][k] = 
+                    current[thread_num * CHAINS_PER_THREAD + j][k] 
+                    + gamma * (current[i1][k] - current[i2][k]) + e;
+                if (tmp[thread_num * CHAINS_PER_THREAD + j][k] <= 0.0) {
+                    for (int l = 0; l < d / 2; l++) {
+                        tmp[thread_num * CHAINS_PER_THREAD + j][l] = 
+                            current[thread_num * CHAINS_PER_THREAD + j][l];
+                    }
+                    break;
+                }
+                sum_x += tmp[thread_num * CHAINS_PER_THREAD + j][k];
+                sum_x_inv += 1.0 / tmp[thread_num * CHAINS_PER_THREAD + j][k];
+                if (sum_x > max_sum || sum_x_inv > max_sum) {
+                    for (int l = 0; l < d / 2; l++) {
+                        tmp[thread_num * CHAINS_PER_THREAD + j][l] = 
+                            current[thread_num * CHAINS_PER_THREAD + j][l];
+                    }
+                    break;
+                }
+            }
+        }
+        // swap local current and tmp pointers for this thread
+        other = current;
+        current = tmp;
+        tmp = other;
+        // wait until all threads finish updating for this iteration
+        pthread_barrier_wait(&barrier);
+    }
+    free(args);
+    return NULL;
 }
 
 /**
@@ -248,9 +345,24 @@ int keygen_fg(secret_key *sk, enum Algorithm alg)
         }
     } else if (alg == BLOCK) {
         //write_coeffs_to_file(x, "blocked_convergence/blocked.txt");
+        // calculate sum once at start (instead of each xi and xj update)
+        double sum_x = 0.0;
+        double sum_x_inv = 0.0;
+        int idx = ANTRAG_D * 2;
+        for (int i = 0; i < ANTRAG_D / 2; i++) {
+            sum_x += x[i];
+            sum_x_inv += 1.0 / x[i];
+        }
         for (int k = 0; k < Blocked_N; k++) {
             for (int i = 0; i < ANTRAG_D / 2; i += 2) {
-                update_xi_xj(ANTRAG_D, ANTRAG_ALPHA, x, i, i+1);
+                // get sum_other_x(_inv) by subtracting current x values
+                sum_x -= x[i] + x[i+1];
+                sum_x_inv -= (1.0 / x[i]) + (1.0 / x[i+1]);
+                // update xi and xj
+                update_xi_xj(ANTRAG_D, ANTRAG_ALPHA, x, i, i+1, sum_x, sum_x_inv, r, rint, &idx);
+                // update sum_x and sum_x_inv based on updated xi and xj values
+                sum_x += x[i] + x[i+1];
+                sum_x_inv += (1.0 / x[i]) + (1.0 / x[i+1]);
             }
             //write_coeffs_to_file(x, "blocked_convergence/blocked.txt");
         }
@@ -263,7 +375,7 @@ int keygen_fg(secret_key *sk, enum Algorithm alg)
             simple_frand(r, rint, ANTRAG_D / 2);
             for (int i = 0; i < ANTRAG_D / 2; i++) {
                 // increase or decrease each element by a little bit
-                chains[k][i] = x[i] + (r[i] * DE_START * 2) - DE_START;
+                chains[k][i] = x[i] + (r[i] * 2 * DE_START) - DE_START;
             }
             // store file name for each chain, write initial chain to file
             //snprintf(chain_files[k], FNAME_SIZE, "demc_convergence/chain%d.txt", k);
@@ -280,9 +392,7 @@ int keygen_fg(secret_key *sk, enum Algorithm alg)
                 do {
                     i2 = rand() % NUM_CHAINS;
                 } while (i2 == i || i2 == i1);
-                // randomly generate the amount of error for this update
-                double err = single_rng() * DE_ERR;
-                update_demc(ANTRAG_D, ANTRAG_ALPHA, chains[i], chains[i1], chains[i2], err);
+                update_demc(ANTRAG_D, ANTRAG_ALPHA, chains[i], chains[i1], chains[i2]);
                 // write update to this chain's file
                 //write_coeffs_to_file(chains[i], chain_files[i]);
             }
@@ -296,34 +406,80 @@ int keygen_fg(secret_key *sk, enum Algorithm alg)
             for (int j = 0; j < NUM_CHAINS; j++) {
                 x[i] += chains[j][i];
             }
-            x[i] /= DE_N;
+            x[i] /= NUM_CHAINS;
             sum_x += x[i];
             sum_x_inv += 1.0 / x[i];
         }
         if (sum_x > max_sum || sum_x_inv > max_sum) {
-            // for now, if this fails to meet requirements, just select chain randomly
-            // going forward, could also use a metric to pick "best" chain
+            // if this fails to meet requirements, just select chain randomly
             int i = single_rng() * NUM_CHAINS;
             for (int j = 0; j < ANTRAG_D / 2; j++) {
                 x[j] = chains[i][j];
             }
         }
+    } else if (alg == DE_PARALLEL) {
+        double (*current_chains)[ANTRAG_D / 2] = malloc(NUM_CHAINS * sizeof(*current_chains));
+        double (*tmp_chains)[ANTRAG_D / 2] = malloc(NUM_CHAINS * sizeof(*tmp_chains));
+        pthread_t threads[NUM_THREADS];
+        pthread_barrier_init(&barrier, NULL, NUM_THREADS);
+
+        for (int k = 0; k < NUM_CHAINS; k++) {
+            simple_frand(r, rint, ANTRAG_D / 2);
+            for (int i = 0; i < ANTRAG_D / 2; i++) {
+                // increase or decrease each element by a little bit
+                current_chains[k][i] = x[i] + (r[i] * DE_START * 2) - DE_START;
+                tmp_chains[k][i] = current_chains[k][i];
+            }
+        }
+        // create threads to work on updating chains
+        for (int i = 0; i < NUM_THREADS; i++) {
+            // make arg struct indicating start index and with pointers to arrays
+            demc_args *args = (demc_args *) malloc(sizeof(demc_args));
+            args->current_chains = current_chains;
+            args->tmp_chains = tmp_chains;
+            args->thread_num = i;
+            args->seed = rand();    // generate seeds for RNG randomly
+            args->d = ANTRAG_D;
+            args->alpha = ANTRAG_ALPHA;
+            // start thread, passing in arg struct
+            pthread_create(&threads[i], NULL, update_chain, (void*)args);
+        }
+        // wait for all threads to finish running
+        for (int i = 0; i < NUM_THREADS; i++) { 
+            pthread_join(threads[i], NULL);
+        }
+        // if DE_N is odd, results should be in tmp, so move them to current
+        if (DE_N % 2 == 1) {
+            double (*other)[ANTRAG_D / 2] = tmp_chains;
+            tmp_chains = current_chains;
+            current_chains = other;
+        }
+        // get the final result (same as for regular DE-MC)
+        double sum_x = 0.0;
+        double sum_x_inv = 0.0;
+        double max_sum = (ANTRAG_D / 2.0) * ANTRAG_ALPHA * ANTRAG_ALPHA;
+        for (int i = 0; i < ANTRAG_D / 2; i++) {
+            x[i] = 0.0;
+            for (int j = 0; j < NUM_CHAINS; j++) {
+                x[i] += current_chains[j][i];
+            }
+            x[i] /= NUM_CHAINS;
+            sum_x += x[i];
+            sum_x_inv += 1.0 / x[i];
+        }
+        if (sum_x > max_sum || sum_x_inv > max_sum) {
+            int i = single_rng() * NUM_CHAINS;
+            for (int j = 0; j < ANTRAG_D / 2; j++) {
+                x[j] = current_chains[i][j];
+            }
+        }
+        pthread_barrier_destroy(&barrier);
+        free(current_chains);
+        free(tmp_chains);
     } else {
         return -1;
     }
-
-    // For testing that coefficients generated meet requirements (will delete after testing):
-    /*printf("TEST:\n");
-    double test_sum = 0.0;
-    double test_inv = 0.0;
-    for (int i = 0; i < ANTRAG_D/2; i++) {
-        printf("%f ", x[i]);
-        test_sum += x[i];
-        test_inv += 1.0 / x[i];
-    }
-    printf("\n%f, %f, %f\n", test_sum, test_inv, (ANTRAG_D / 2.0) * ANTRAG_ALPHA * ANTRAG_ALPHA);*/
     
-
     do {
         trials++;
         simple_frand(r, rint, 2*ANTRAG_D);
